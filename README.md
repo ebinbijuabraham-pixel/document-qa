@@ -1,6 +1,22 @@
 # Document Q&A
 
-Upload 2–3 PDFs and ask questions about them. Answers come **only** from the uploaded PDFs, always cite the file and page, and the app says so clearly when the answer is not in the documents. The exact supporting sentence is highlighted (bonus).
+## What is this project about?
+
+This is a small website where you can **chat with your PDF files**.
+
+1. You upload 2–3 PDFs.
+2. You type a question, like "When was Chiller 2 serviced?".
+3. The app reads your PDFs and replies with an answer.
+
+Two things make it trustworthy:
+- **It only uses your PDFs.** It doesn't use general knowledge from the internet.
+- **It shows where the answer came from**, for example *Source: Maintenance_Log.pdf, page 1*. It also highlights the exact sentence it used.
+
+If the answer isn't in your PDFs, the app says **"I couldn't find this information in the uploaded documents."** It never makes up an answer.
+
+**Technologies used:** Python (FastAPI) for the server, a simple HTML page for the chat screen, and Google's Gemini AI to write the answers.
+
+**Simple idea of how it works:** the app cuts each PDF into small pieces and remembers which file and page each piece came from. When you ask a question, it finds the few pieces that match best and gives only those to the AI. The AI writes the answer from them, and the app shows the file and page.
 
 ## How to run
 
@@ -49,7 +65,7 @@ Files: `app/main.py` (API), `app/rag.py` (chunking, retrieval, LLM), `app/static
 ## AI tools used
 
 - **LLM at runtime:** Google Gemini (free tier) via the `google-genai` SDK.
-- **Coding assistant:** Antigravity (Google DeepMind AI coding agent) helped write the code; I reviewed it and understand each part.
+- **Coding assistant:** Antigravity (an AI coding agent from Google DeepMind) helped write the code.
 
 ## Limitations
 
