@@ -1,0 +1,56 @@
+# Document Q&A
+
+Upload 2–3 PDFs and ask questions about them. Answers come **only** from the uploaded PDFs, always cite the file and page, and the app says so clearly when the answer is not in the documents. The exact supporting sentence is highlighted (bonus).
+
+## How to run
+
+Requires Python 3.10+ and a free Gemini API key (https://aistudio.google.com/apikey).
+
+```bash
+pip install -r requirements.txt
+cp .env.example .env        # then put your key in .env  (or: set GEMINI_API_KEY=...)
+python -m uvicorn app.main:app --port 8000
+```
+Open http://localhost:8000, select 2–3 PDFs, click **Upload**, then chat. The API key is read from the environment / a git-ignored `.env`; it is never committed.
+
+## How it works
+
+1. **Upload** → `pypdf` extracts text page by page, splits into chunks (each tagged with file + page).
+2. **Question** → BM25 keyword retrieval picks the top 6 chunks across all files.
+3. **Answer** → Gemini (`gemini-3.5-flash-lite`, temperature 0) gets only those chunks with a strict prompt: answer only from the excerpts, return JSON `{found, answer, sources[{id, quote}]}`.
+4. **Guardrails** – if retrieval finds nothing, or the model says `found: false`, or it cites no valid excerpt, the app returns *"I couldn't find this information in the uploaded documents."* Source file/page are taken from our own chunk metadata (not typed by the LLM), so citations can't be invented.
+5. **Chat history** – kept per session on the server and shown in the sidebar (survives page refresh).
+
+Files: `app/main.py` (API), `app/rag.py` (chunking, retrieval, LLM), `app/static/index.html` (UI).
+
+## How I split the PDFs
+
+- **Page first, then size.** Text is extracted one page at a time, so a chunk never crosses a page boundary. That is what lets every chunk carry an exact page number.
+- **Chunk size: ~800 characters, overlap: 150 characters.** Within a page, text is split on sentence/line boundaries and sentences are packed until ~800 characters; the next chunk begins with the last ~150 characters (word-aligned) of the previous one.
+- **Why:** 800 characters (~120–150 words) is big enough to keep a table row or a paragraph with its context, but small enough that retrieval is precise and only relevant text is sent to the LLM. The overlap prevents a fact that straddles a chunk boundary from being cut in half. Splitting on sentence boundaries avoids cutting numbers or sentences mid-way. Short pages (like the test PDFs) become a single chunk each.
+- **Tracking file name and page:** every chunk is stored as `{file, page, text}` (page is 1-based, from the PDF's own page order). Retrieved chunks are shown to the LLM as `[n] (file: X, page Y)`, the LLM only returns the excerpt number and a verbatim quote, and the app maps the number back to the stored file/page to print `Source: <file>, page <n>`.
+
+## Test results (both test PDFs uploaded together)
+
+| # | Question | Result |
+|---|----------|--------|
+| 1 | Total energy consumption in Q3 2026? | 1,248,600 kWh — Energy_Report p.1 |
+| 2 | Which system used the most, share? | HVAC, 58% — Energy_Report p.2 |
+| 3 | When was Chiller 2 serviced? | 22 August 2026 — Maintenance_Log p.1 |
+| 4 | Capacity of the solar panels? | Not in documents (correctly refused) |
+| 5 | Total energy cost for Q4 2026? | Not in documents (correctly refused; only Q3 cost exists) |
+
+![Q1](screenshots/q1.png)
+![Q2](screenshots/q2.png)
+![Q3](screenshots/q3.png)
+![Q4](screenshots/q4.png)
+![Q5](screenshots/q5.png)
+
+## AI tools used
+
+- **LLM at runtime:** Google Gemini (free tier) via the `google-genai` SDK.
+- **Coding assistant:** Antigravity (Google DeepMind AI coding agent) helped write the code; I reviewed it and understand each part.
+
+## Limitations
+
+Scanned/image-only PDFs aren't supported (no OCR). Retrieval is keyword-based (BM25); sessions are stored in memory and reset when the server restarts.
