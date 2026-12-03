@@ -48,13 +48,21 @@ Files: `app/main.py` (API), `app/rag.py` (chunking, retrieval, LLM), `app/static
 
 ## Test results (both test PDFs uploaded together)
 
-| # | Question | Result |
-|---|----------|--------|
-| 1 | Total energy consumption in Q3 2026? | 1,248,600 kWh — Energy_Report p.1 |
-| 2 | Which system used the most, share? | HVAC, 58% — Energy_Report p.2 |
-| 3 | When was Chiller 2 serviced? | 22 August 2026 — Maintenance_Log p.1 |
-| 4 | Capacity of the solar panels? | Not in documents (correctly refused) |
-| 5 | Total energy cost for Q4 2026? | Not in documents (correctly refused; only Q3 cost exists) |
+1.The building's total energy consumption in Q3 2026 was 1,248,600 kWh.
+Source: Kuroshio_Test_Energy_Report_Q3_2026.pdf, page 1
+“The building's total energy consumption in Q3 2026 was 1,248,600 kWh, a decrease of 6.2% compared with Q2 2026 (1,331,200 kWh).”
+
+2. HVAC used the most energy, accounting for 58% of total consumption (724,188 kWh).
+Source: Kuroshio_Test_Energy_Report_Q3_2026.pdf, page 2
+“HVAC was the largest energy user in Q3 2026, accounting for 58% of total consumption (724,188 kWh), driven mainly by high outdoor temperatures in July and August.”
+
+3.Chiller 2 was serviced on 22 August 2026.
+Source: Kuroshio_Test_Maintenance_Log_2026.pdf, page 1
+“22 Aug 2026 Chiller 2 Serviced: control relay replaced, refrigerant top-up”
+
+4.I couldn't find this information in the uploaded documents.
+
+5.I couldn't find this information in the uploaded documents.
 
 ![Q1](screenshots/q1.png)
 ![Q2](screenshots/q2.png)
